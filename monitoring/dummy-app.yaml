@@ -1,0 +1,40 @@
+# dummy-app.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dummy-app
+  namespace: monitoring
+  labels:
+    app: dummy-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dummy-app
+  template:
+    metadata:
+      labels:
+        app: dummy-app
+    spec:
+      containers:
+      - name: dummy-app
+        image: prom/node-exporter:latest
+        ports:
+        - containerPort: 9100
+          name: metrics
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dummy-app-service
+  namespace: monitoring
+  labels:
+    app: dummy-app
+spec:
+  selector:
+    app: dummy-app
+  ports:
+  - port: 9100
+    targetPort: 9100
+    name: metrics
+  type: ClusterIP
